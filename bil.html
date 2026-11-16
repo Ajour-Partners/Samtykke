@@ -44,10 +44,12 @@
     <div class="field"><label for="mobil">Dit telefonnummer</label><input type="tel" id="mobil" autocomplete="tel" inputmode="tel" placeholder="XX XX XX XX"></div>
     <div class="field" id="saelgerField" style="display:none"><label for="saelger">Sælgers navn</label><input type="text" id="saelger" autocomplete="off" placeholder="Hvem hos forhandleren har du talt med?"><div class="hint">Skal udfyldes</div></div>
 
+    <div class="field"><label for="hvornaar">Hvornår skal vi kontakte dig? (valgfrit)</label><input type="text" id="hvornaar" autocomplete="off" maxlength="120" placeholder="Fx i morgen efter kl. 16"></div>
+
     <button class="btn" id="sendBtn" type="button">Send og ring mig op</button>
     <div class="error" id="errBox"></div>
 
-    <p class="consent" id="consent">* Dit samtykke er frivilligt og kan til enhver tid tilbagekaldes ved at skrive til <a href="mailto:kontakt@ajourogpartners.dk">kontakt@ajourogpartners.dk</a>. Dine oplysninger (<span id="cData">navn og telefonnummer</span>) behandles udelukkende af Ajour &amp; Partners ApS med henblik på at give dig et uforpligtende forsikringstilbud. Vi kontakter dig telefonisk. Vi noterer, hvilken forhandler du kommer fra<span id="cSaelger"></span>, så vi kan se, hvor henvendelsen stammer fra. Oplysningerne slettes automatisk efter 12 måneder. Ajour &amp; Partners ApS, Hørskætten 6B, 2630 Taastrup, CVR: 46249054. <a href="privatlivspolitik.html" target="_blank" rel="noopener">Læs vores privatlivspolitik</a>.</p>
+    <p class="consent" id="consent">* Dit samtykke er frivilligt og kan til enhver tid tilbagekaldes ved at skrive til <a href="mailto:kontakt@ajourogpartners.dk">kontakt@ajourogpartners.dk</a>. Dine oplysninger (<span id="cData">navn, telefonnummer og ønsket opkaldstidspunkt</span>) behandles udelukkende af Ajour &amp; Partners ApS med henblik på at give dig et uforpligtende forsikringstilbud. Vi kontakter dig telefonisk. Vi noterer, hvilken forhandler du kommer fra<span id="cSaelger"></span>, så vi kan se, hvor henvendelsen stammer fra. Oplysningerne slettes automatisk efter 12 måneder. Ajour &amp; Partners ApS, Hørskætten 6B, 2630 Taastrup, CVR: 46249054. <a href="privatlivspolitik.html" target="_blank" rel="noopener">Læs vores privatlivspolitik</a>.</p>
   </div>
 
   <div class="tak" id="takSection">
@@ -75,7 +77,7 @@
     $('eyebrow').textContent = 'Til dig, der køber bil hos ' + P.navn;
     if (P.saelger) {
       $('saelgerField').style.display = 'block';
-      $('cData').textContent = 'navn, telefonnummer og sælgers navn';
+      $('cData').textContent = 'navn, telefonnummer, sælgers navn og ønsket opkaldstidspunkt';
       $('cSaelger').textContent = ' og hvilken sælger du har talt med';
     }
   }
@@ -90,6 +92,7 @@
     const navn = $('navn').value.trim();
     const mobil = $('mobil').value.trim();
     const saelger = $('saelger').value.trim();
+    const hvornaar = $('hvornaar').value.trim();
     const cifre = mobil.replace(/\D/g, '');
 
     let fejl = '';
@@ -107,9 +110,10 @@
       lead_status: 'ny',
       oprettet_af: P.oprettet_af,
       kilde: P.navn,
-      noter: 'Kilde: ' + P.navn + ' (flyer)' + (P.saelger ? ' · Sælger: ' + saelger : '')
+      noter: 'Kilde: ' + P.navn + ' (flyer)' + (P.saelger ? ' · Sælger: ' + saelger : '') + (hvornaar ? ' · Kontakt: ' + hvornaar : '')
     };
     if (P.saelger) row.saelger = saelger;
+    if (hvornaar) row.kontakt_hvornaar = hvornaar;
 
     try {
       const r = await fetch(SB_URL + '/rest/v1/kontakter', {
