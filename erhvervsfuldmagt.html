@@ -274,7 +274,8 @@
         <div class="punkt-1-text" id="txtOpsummering" style="white-space:pre-wrap"></div>
       </div>
 
-      <!-- ================= OPSIGELSE ================= -->
+      <div id="opsigV1">
+<!-- ================= OPSIGELSE ================= -->
       <div class="section-divider" style="border-top:none;margin-top:8px">📋 Opsigelse af nuværende forsikringer</div>
 <div class="section">
           <div class="section-title">1. Opsigelse af nuværende forsikringer</div>
@@ -304,7 +305,10 @@
         
       </div>
 
-      <!-- ================= AJOUR-SERVICE ================= -->
+      </div>
+<div id="opsigV2" style="display:none"></div>
+
+<!-- ================= AJOUR-SERVICE ================= -->
       <div id="ajourServiceSektion" style="display:none">
         <div class="section-divider">Bilag 1 – Ajour-Service</div>
         <div class="bilag1-box" id="bilag1Box" style="display:block">
@@ -447,10 +451,62 @@ document.getElementById('signVirksomhed').textContent = virksomhed;
 document.getElementById('signKontakt').textContent = kontakt;
 document.getElementById('signDato').textContent = new Date().toLocaleString('da-DK', {day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
 
+// ===== OPSIGELSESFULDMAGT v2 (fuldmagt til opsigelse, etablering og betjening) =====
+const opsigV2 = params.get('opsig_v') === '2';
+let opsigLinjer = [];
+try { opsigLinjer = JSON.parse(params.get('opsig_linjer') || '[]'); if (!Array.isArray(opsigLinjer)) opsigLinjer = []; } catch (eL) { opsigLinjer = []; }
+opsigLinjer = opsigLinjer.filter(function(l) { return l && l.selskab && Array.isArray(l.typer) && l.typer.length > 0; });
+function byggOpsigV2(virkNavn, linjer) {
+  const har = linjer.length > 0;
+  const nE = har ? 2 : 1, nB = har ? 3 : 2;
+  const p = [];
+  if (har) p.push(['1. Opsigelse af nuværende forsikringer', 'Virksomheden bemyndiger Forsikringsagenturet Ajour & Partners ApS, CVR-nr. 46249054, til at opsige følgende forsikringer på virksomhedens vegne:\n' + linjer.map(function(l) { return '• ' + l.typer.join(', ') + ' hos ' + l.selskab; }).join('\n') + '\nBemyndigelsen omfatter samtlige forsikringer af de angivne typer hos de nævnte selskaber under virksomhedens CVR-nummer.']);
+  p.push([nE + '. Etablering af aftalte forsikringer', 'Virksomheden bemyndiger Ajour & Partners ApS til at indsende forsikringsbegæringer og etablere de nye erhvervsforsikringer, som virksomheden har accepteret over for Ajour & Partners ApS.']);
+  p.push([nB + '. Løbende betjening og gyldighed', 'Virksomheden udpeger Ajour & Partners ApS som sin betjener for de forsikringer, der etableres efter pkt. ' + nE + '. Ajour & Partners ApS bemyndiges til på virksomhedens vegne at handle over for forsikringsselskaberne i den løbende betjening og til at indhente og modtage policer, præmieoplysninger, skadesoplysninger og øvrige oplysninger, der er nødvendige for betjeningen. Betjeningen omfatter blandt andet rådgivning, gennemgang og vedligehold af forsikringerne, kontakt til selskaberne, forhandling ved fornyelse samt alt, hvad der i øvrigt er nødvendigt for at kunne betjene virksomheden, herunder skadesanmeldelse og skadesopfølgning, anmodning om og modtagelse af policer, forsikringsbeviser og præmieopgørelser, drøftelse af dækninger og vilkår med selskaberne samt behandling af virksomhedens forsikringsoplysninger i det omfang, det er nødvendigt for betjeningen. Ændringer i forsikringerne, fx dækninger, forsikringssummer og vilkår, foretages efter aftale med virksomheden.\n\nBetjeningsmandatet fortsætter efter forsikringernes etablering, indtil virksomheden skriftligt tilbagekalder det.\n\n' + virkNavn + ' kan til enhver tid tilbagekalde fuldmagten skriftligt til Ajour & Partners ApS. Tilbagekaldelsen ændrer ikke i sig selv allerede bindende dispositioner eller opsiger virksomhedens forsikringer.']);
+  return { titel: 'Fuldmagt til opsigelse, etablering og betjening af erhvervsforsikringer', punkter: p, underskrift: 'Underskriverne bekræfter ovenstående bemyndigelse og at være berettiget til at forpligte virksomheden.' };
+}
+const opsigV2Aftale = opsigV2 ? byggOpsigV2(virksomhed, opsigLinjer) : null;
+if (opsigV2) {
+  document.getElementById('opsigV1').style.display = 'none';
+  const box = document.getElementById('opsigV2');
+  box.style.display = 'block';
+  const dv = document.createElement('div'); dv.className = 'section-divider'; dv.style.borderTop = 'none'; dv.style.marginTop = '8px'; dv.textContent = '📋 ' + opsigV2Aftale.titel; box.appendChild(dv);
+  const mkSek = function(pk) { const sk = document.createElement('div'); sk.className = 'section'; const st = document.createElement('div'); st.className = 'section-title'; st.textContent = pk[0]; const sx = document.createElement('div'); sx.className = 'section-text'; sx.style.whiteSpace = 'pre-line'; sx.textContent = pk[1]; sk.appendChild(st); sk.appendChild(sx); return sk; };
+  box.appendChild(mkSek(opsigV2Aftale.punkter[0]));
+  if (opsigV2Aftale.punkter.length > 1) {
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fold-toggle-btn';
+    btn.innerHTML = '<span id="opsigV2Label">Vis fuld fuldmagtstekst</span><span class="fold-arrow" id="opsigV2Arrow">v</span>';
+    btn.onclick = function() { toggleFold('opsigV2Rest', 'opsigV2Arrow', 'opsigV2Label'); };
+    box.appendChild(btn);
+    const rest = document.createElement('div'); rest.className = 'rest-sections'; rest.id = 'opsigV2Rest';
+    opsigV2Aftale.punkter.slice(1).forEach(function(pk) { rest.appendChild(mkSek(pk)); });
+    box.appendChild(rest);
+  }
+  const hdg = document.querySelector('.heading');
+  if (hdg) hdg.textContent = opsigV2Aftale.titel + (harAjourService ? ' & Aftale om Ajour-Service' : '') + ' · Ajour & Partners ApS';
+  document.getElementById('signSub').textContent = opsigV2Aftale.underskrift + (harAjourService ? ' Underskriften dækker samtidig aftalen om Ajour-Service ovenfor.' : '');
+  // Stilling-felt under navnefeltet
+  const navnInp = document.getElementById('navnInput');
+  if (navnInp) {
+    const wrap = document.createElement('div'); wrap.style.marginTop = '10px';
+    wrap.innerHTML = '<label style="display:block;font-size:8.5pt;color:rgba(255,255,255,0.75);margin-bottom:5px;">Stilling</label>';
+    const si = document.createElement('input'); si.type = 'text'; si.id = 'stillingInput'; si.placeholder = 'F.eks. direktør, indehaver';
+    si.style.cssText = navnInp.style.cssText; si.className = navnInp.className;
+    wrap.appendChild(si);
+    const anker = document.getElementById('navnError') || navnInp;
+    anker.parentNode.insertBefore(wrap, anker.nextSibling);
+  }
+}
+function opsigV2Felter() {
+  if (!opsigV2) return {};
+  const st = (document.getElementById('stillingInput') || {}).value || '';
+  return { aftale_version: 2, aftale_tekst: JSON.stringify(Object.assign({}, opsigV2Aftale, { linjer: opsigLinjer, stilling: st.trim() })) };
+}
+
 if (!harAjourService) {
   // Intet Ajour-gebyr: kunden underskriver kun opsigelsesfuldmagten - overskriften maa ikke naevne Ajour-Service
   var hdgEl = document.querySelector('.heading');
-  if (hdgEl) hdgEl.textContent = 'Opsigelse af nuværende forsikringer · Ajour & Partners ApS';
+  if (hdgEl && !opsigV2) hdgEl.textContent = 'Opsigelse af nuværende forsikringer · Ajour & Partners ApS';
 }
 if (harAjourService) {
   document.getElementById('ajourServiceSektion').style.display = 'block';
@@ -478,7 +534,7 @@ if (harAjourService) {
   document.getElementById('agIkraft').textContent = agIkraft || '-';
   document.getElementById('agAarsdag').textContent = agAarsdag || '-';
   document.getElementById('agUopsigelighed').textContent = agUopsigelighed ? agUopsigelighed + ' måneder' : '-';
-  document.getElementById('signSub').textContent = 'Undertegnede bekræfter hermed samtidig både opsigelsen af nuværende forsikringer og aftalen om Ajour-Service ovenfor.';
+  if (!opsigV2) document.getElementById('signSub').textContent = 'Undertegnede bekræfter hermed samtidig både opsigelsen af nuværende forsikringer og aftalen om Ajour-Service ovenfor.';
 }
 
 // Fold/unfold - generisk funktion til begge selvstændige afsnit
@@ -577,7 +633,8 @@ async function submitSign() {
           selskab: selskab,
           dato_godkendt: datoGodkendt,
           virksomhed_navn: virksomhed,
-          oprettet_at: now
+          oprettet_at: now,
+...opsigV2Felter()
         })
       });
       if (!sbRes.ok) {
@@ -609,7 +666,8 @@ async function submitSign() {
               selskab: selskab,
               dato_godkendt: datoGodkendt,
               virksomhed_navn: ekstraNavneListe[i] || '',
-              oprettet_at: now
+              oprettet_at: now,
+...opsigV2Felter()
             })
           });
           if (!ekstraRes.ok) {
@@ -688,7 +746,7 @@ async function submitSign() {
           try {
             const erhData = {
               kunde_navn: virksomhed, virksomhed_navn: virksomhed, navn, email,
-              adresse: adresse + ', ' + postnrBy, cvr, selskab, dato_godkendt: datoGodkendt,
+              adresse: adresse + ', ' + postnrBy, cvr, selskab, dato_godkendt: datoGodkendt, ...opsigV2Felter(),
               dato: now, ip: ipAdresse, underskrift: signData
             };
             const agData = {
@@ -719,7 +777,7 @@ async function submitSign() {
         method: 'PATCH',
         headers,
         body: JSON.stringify({
-          titel: '✅ Erhvervsfuldmagt underskrevet digitalt',
+          titel: opsigV2 ? '✅ Opsigelsesfuldmagt underskrevet digitalt' : '✅ Erhvervsfuldmagt underskrevet digitalt',
           beskrivelse: 'Underskrevet af ' + navn + ' (' + virksomhed + '). IP: ' + ipAdresse + '. Sted: ' + sted + '. ' + nowDK
         })
       });
