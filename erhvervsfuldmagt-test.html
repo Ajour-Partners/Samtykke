@@ -777,7 +777,7 @@ async function submitSign() {
         method: 'PATCH',
         headers,
         body: JSON.stringify({
-          titel: '✅ Erhvervsfuldmagt underskrevet digitalt',
+          titel: opsigV2 ? '✅ Opsigelsesfuldmagt underskrevet digitalt' : '✅ Erhvervsfuldmagt underskrevet digitalt',
           beskrivelse: 'Underskrevet af ' + navn + ' (' + virksomhed + '). IP: ' + ipAdresse + '. Sted: ' + sted + '. ' + nowDK
         })
       });
