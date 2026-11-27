@@ -500,7 +500,7 @@ if (opsigV2) {
 function opsigV2Felter() {
   if (!opsigV2) return {};
   const st = (document.getElementById('stillingInput') || {}).value || '';
-  return { aftale_version: 'opsig-v2', aftale_tekst: JSON.stringify(Object.assign({}, opsigV2Aftale, { linjer: opsigLinjer, stilling: st.trim() })) };
+  return { aftale_version: 2, aftale_tekst: JSON.stringify(Object.assign({}, opsigV2Aftale, { linjer: opsigLinjer, stilling: st.trim() })) };
 }
 
 if (!harAjourService) {
